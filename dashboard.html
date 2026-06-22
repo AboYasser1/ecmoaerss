@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Store</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body style="background:#F1F5F9">
+
+<!-- ═══════════════════════════════════════════════════════
+     TOAST
+════════════════════════════════════════════════════════ -->
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CONFIRM DIALOG
+════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="confirm-dialog" role="dialog" aria-modal="true">
+  <div class="modal" style="max-width:360px;padding:32px 28px">
+    <h3 style="font-family:var(--font-display);font-size:1.25rem;font-weight:600;margin-bottom:12px;color:var(--ink)">Confirm Delete</h3>
+    <p id="confirm-dialog-msg" style="font-size:.9375rem;color:var(--slate);margin-bottom:28px;line-height:1.6">Are you sure you want to delete this item?</p>
+    <div style="display:flex;gap:12px;justify-content:flex-end">
+      <button class="btn btn-ghost" id="confirm-cancel-btn">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SIDEBAR OVERLAY (mobile)
+════════════════════════════════════════════════════════ -->
+<div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     LAYOUT
+════════════════════════════════════════════════════════ -->
+<div class="admin-layout">
+
+  <!-- ────────────────────────────────────────────────────
+       SIDEBAR
+  ──────────────────────────────────────────────────────── -->
+  <aside class="admin-sidebar" id="admin-sidebar">
+    <div class="admin-sidebar-head">
+      <a href="index.html" class="admin-logo">My<span>Shop</span></a>
+      <span class="admin-badge">Admin Panel</span>
+    </div>
+
+    <nav class="admin-nav">
+      <div class="admin-nav-section-title">Overview</div>
+      <button class="admin-nav-link active" data-page="dashboard">
+        <svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </button>
+
+      <div class="admin-nav-section-title">Storefront</div>
+      <button class="admin-nav-link" data-page="homepage">
+        <svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Homepage & Banners
+      </button>
+      <button class="admin-nav-link" data-page="promos">
+        <svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Promo Banners
+      </button>
+
+      <div class="admin-nav-section-title">Catalogue</div>
+      <button class="admin-nav-link" data-page="categories">
+        <svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Categories
+      </button>
+      <button class="admin-nav-link" data-page="subcategories">
+        <svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Subcategories
+      </button>
+      <button class="admin-nav-link" data-page="products">
+        <svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        Products
+      </button>
+
+      <div class="admin-nav-section-title">Commerce</div>
+      <button class="admin-nav-link" data-page="payments">
+        <svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        Payment Methods
+      </button>
+      <button class="admin-nav-link" data-page="coupons">
+        <svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        Coupons
+      </button>
+
+      <div class="admin-nav-section-title">Settings</div>
+      <button class="admin-nav-link" data-page="settings">
+        <svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Store Settings
+      </button>
+
+      <div style="margin-top:24px;padding:0 8px">
+        <a href="index.html" class="admin-nav-link" style="background:rgba(74,124,89,.12);color:var(--sage)">
+          <svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          View Storefront
+        </a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- ────────────────────────────────────────────────────
+       MAIN CONTENT AREA
+  ──────────────────────────────────────────────────────── -->
+  <div class="admin-content">
+
+    <!-- Topbar -->
+    <header class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:16px">
+        <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <h1 class="admin-topbar-title" id="admin-page-title">Dashboard</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--sage);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:.875rem">A</div>
+      </div>
+    </header>
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE: DASHBOARD (overview)
+    ═══════════════════════════════════════════════════ -->
+    <div class="admin-page active" id="page-dashboard">
+      <div class="stats-grid" style="margin-bottom:28px">
+        <div class="stat-card">
+          <div class="stat-card-icon green">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          </div>
+          <div class="stat-value" id="stat-products">0</div>
+          <div class="stat-label">Total Products</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon amber">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="stat-value" id="stat-categories">0</div>
+          <div class="stat-label">Categories</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          </div>
+          <div class="stat-value" id="stat-coupons">0</div>
+          <div class="stat-label">Active Coupons</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon red">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          </div>
+          <div class="stat-value" id="stat-payments">0</div>
+          <div class="stat-label">Payment Methods</div>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-title">Quick Actions</div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <button class="btn btn-primary" onclick="adminNav('products')">+ Add Product</button>
+          <button class="btn btn-outline" onclick="adminNav('categories')">+ Add Category</button>
+          <button class="btn btn-outline" onclick="adminNav('coupons')">+ Add Coupon</button>
+          <button class="btn btn-outline" onclick="adminNav('homepage')">Edit Homepage</button>
+          <button class="btn btn-ghost" onclick="clearAllData()" style="color:var(--red)">⚠ Reset All Data</button>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-title">Recent Products</div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Image</th><th>Name</th><th>Price</th><th>Category</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="dashboard-recent-products"><!-- JS --></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE: HOMEPAGE & BANNERS
+    ═══════════════════════════════════════════════════ -->
+    <div class="admin-page" id="page-homepage">
+
+      <!-- Store Info -->
+      <div class="admin-card">
+        <div class="admin-card-title">Store Identity</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="set-store-name">Store Name</label>
+            <input class="form-input" id="set-store-name" type="text" placeholder="MyShop" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="set-whatsapp">WhatsApp Number</label>
+            <input class="form-input" id="set-whatsapp" type="text" placeholder="1234567890 (no + or spaces)" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="set-tagline">Store Tagline</label>
+          <input class="form-input" id="set-tagline" type="text" placeholder="Premium products delivered fast." />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="set-currency">Currency Symbol</label>
+          <input class="form-input" id="set-currency" type="text" placeholder="$" style="max-width:80px" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="set-announcement">Announcement Bar Text <span style="color:var(--muted);font-weight:400">(leave blank to hide)</span></label>
+          <input class="form-input" id="set-announcement" type="text" placeholder="Free shipping on orders over $50! 🚀" />
+        </div>
+        <button class="btn btn-primary" onclick="saveStoreSettings()">Save Store Settings</button>
+      </div>
+
+      <!-- Hero Banners CRUD -->
+      <div class="admin-card">
+        <div class="admin-card-title">
+          Hero Banners
+          <button class="btn btn-primary btn-sm" onclick="openBannerForm()">+ Add Banner</button>
+        </div>
+
+        <!-- Banner Form (hidden by default) -->
+        <div id="banner-form-wrap" style="display:none;background:var(--blush);border-radius:var(--radius-md);padding:20px;margin-bottom:20px">
+          <h4 style="font-family:var(--font-display);font-size:1rem;font-weight:600;margin-bottom:16px" id="banner-form-title">Add Banner</h4>
+          <input type="hidden" id="banner-edit-id" />
+          <div class="form-group">
+            <label class="form-label">Eyebrow Label</label>
+            <input class="form-input" id="banner-eyebrow" type="text" placeholder="e.g. Summer Sale" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Title *</label>
+            <input class="form-input" id="banner-title" type="text" placeholder="Slide headline" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subtitle</label>
+            <input class="form-input" id="banner-subtitle" type="text" placeholder="Supporting text" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">CTA Button Text</label>
+            <input class="form-input" id="banner-cta" type="text" placeholder="Shop Now" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Background Image</label>
+            <div class="img-upload-zone" id="banner-img-zone">
+              <input type="file" id="banner-img-input" accept="image/*" onchange="handleBannerImgUpload(this)" />
+              <div class="img-upload-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <div class="img-upload-text">Click or drag image here</div>
+              <div class="img-upload-sub">JPG, PNG, WebP — max 5MB. Stored locally as Base64.</div>
+            </div>
+            <div id="banner-img-preview" style="margin-top:10px"></div>
+          </div>
+          <div style="display:flex;gap:12px">
+            <button class="btn btn-primary" onclick="saveBanner()">Save Banner</button>
+            <button class="btn btn-ghost" onclick="closeBannerForm()">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Banners Table -->
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Image</th><th>Title</th><th>Eyebrow</th><th>CTA</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="banners-table"><!-- JS --></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE: PROMO BANNERS
+    ═══════════════════════════════════════════════════ -->
+    <div class="admin-page" id="page-promos">
+      <div class="admin-card">
+        <div class="admin-card-title">
+          Promo Ad Banners
+          <button class="btn btn-primary btn-sm" onclick="openPromoForm()">+ Add Promo</button>
+        </div>
+
+        <div id="promo-form-wrap" style="display:none;background:var(--blush);border-radius:var(--radius-md);padding:20px;margin-bottom:20px">
+          <h4 style="font-family:var(--font-display);font-size:1rem;font-weight:600;margin-bottom:16px" id="promo-form-title">Add Promo Banner</h4>
+          <input type="hidden" id="promo-edit-id" />
+          <div class="form-group">
+            <label class="form-label">Eyebrow</label>
+            <input class="form-input" id="promo-eyebrow" type="text" placeholder="Free Shipping" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Title *</label>
+            <input class="form-input" id="promo-title" type="text" placeholder="Promotional headline" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subtitle</label>
+            <input class="form-input" id="promo-subtitle" type="text" placeholder="Supporting text" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">CTA Text</label>
+            <input class="form-input" id="promo-cta" type="text" placeholder="Learn More" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Image (optional)</label>
+            <div class="img-upload-zone">
+              <input type="file" id="promo-img-input" accept="image/*" onchange="handlePromoImgUpload(this)" />
+              <div class="img-upload-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <div class="img-upload-text">Click to upload promo image</div>
+            </div>
+            <div id="promo-img-preview" style="margin-top:10px"></div>
+          </div>
+          <div style="display:flex;gap:12px">
+            <button class="btn btn-primary" onclick="savePromo()">Save Promo</button>
+            <button class="btn btn-ghost" onclick="closePromoForm()">Cancel</button>
+          </div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Image</th><th>Title</th><th>Eyebrow</th><th>CTA</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="promos-table"><!-- JS --></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE: CATEGORIES
+    ═══════════════════════════════════════════════════ -->
+    <div class="admin-page" id="page-categories">
+      <div class="admin-card">
+        <div class="admin-card-title">
+          Main Categories
+          <button class="btn btn-primary btn-sm" onclick="openCatForm()">+ Add Category</button>
+        </div>
+
+        <div id="cat-form-wrap" style="display:none;background:var(--blush);border-radius:var(--radius-md);padding:20px;margin-bottom:20px">
+          <h4 style="font-family:var(--font-display);font-size:1rem;font-weight:600;margin-bottom:16px" id="cat-form-title">Add Category</h4>
+          <input type="hidden" id="cat-edit-id" />
+          <div class="form-group">
+            <label class="form-label">Category Name *</label>
+            <input class="form-input" id="cat-name" type="text" placeholder="e.g. Electronics" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Category Icon / Image</label>
+            <div class="img-upload-zone">
+              <input type="file" id="cat-img-input" accept="image/*" onchange="handleCatImgUpload(this)" />
+              <div class="img-upload-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <div class="img-upload-text">Upload icon or image</div>
+            </div>
+            <div id="cat-img-preview" style="margin-top:10px"></div>
+          </div>
+          <div style="display:flex;gap:12px">
+            <button class="btn btn-primary" onclick="saveCategory()">Save Category</button>
+            <button class="btn btn-ghost" onclick="closeCatForm()">Cancel</button>
+          </div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Image</th><th>Name</th><th>Subcategories</th><th>Products</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="categories-table"><!-- JS --></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE: SUBCATEGORIES
+    ═══════════════════════════════════════════════════ -->
+    <div class="admin-page" id="page-subcategories">
+      <div class="admin-card">
+        <div class="admin-card-title">
+          Subcategories
+          <button class="btn btn-primary btn-sm" onclick="openSubcatForm()">+ Add Subcategory</button>
+        </div>
+
+        <div id="subcat-form-wrap" style="display:none;background:var(--blush);border-radius:var(--radius-md);padding:20px;margin-bottom:20px">
+          <h4 style="font-family:var(--font-display);font-size:1rem;font-weight:600;margin-bottom:16px" id="subcat-form-title">Add Subcategory</h4>
+          <input type="hidden" id="subcat-edit-id" />
+          <div class="form-group">
+            <label class="form-label">Parent Category *</label>
+            <select class="form-select" id="subcat-category">
+              <option value="">— Select category —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subcategory Name *</label>
+            <input class="form-input" id="subcat-name" type="text" placeholder="e.g. Smartphones" />
+          </div>
+          <div style="display:flex;gap:12px">
+            <button class="btn btn-primary" onclick="saveSubcategory()">Save Subcategory</button>
+            <button class="btn btn-ghost" onclick="closeSubcatForm()">Cancel</button>
+          </div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Name</th><th>Parent Category</th><th>Products</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="subcategories-table"><!-- JS --></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE: PRODUCTS
+    ═══════════════════════════════════════════════════ -->
+    <div class="admin-page" id="page-products">
+      <div class="admin-card">
+        <div class="admin-card-title">
+          Products
+          <button class="btn btn-primary btn-sm" onclick="openProductForm()">+ Add Product</button>
+        </div>
+
+        <!-- Product Form -->
+        <div id="product-form-wrap" style="display:none;background:var(--blush);border-radius:var(--radius-md);padding:24px;margin-bottom:20px">
+          <h4 style="font-family:var(--font-display);font-size:1.0625rem;font-weight:600;margin-bottom:20px" id="product-form-title">Add Product</h4>
+          <input type="hidden" id="prod-edit-id" />
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Product Name *</label>
+              <input class="form-input" id="prod-name" type="text" placeholder="Product name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Price *</label>
+              <input class="form-input" id="prod-price" type="number" step="0.01" min="0" placeholder="0.00" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <select class="form-select" id="prod-category" onchange="updateProdSubcatOptions()">
+                <option value="">— None —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Subcategory</label>
+              <select class="form-select" id="prod-subcategory">
+                <option value="">— None —</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea class="form-textarea" id="prod-description" placeholder="Product description..."></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Sub Label <span style="color:var(--muted);font-weight:400">(shown on card)</span></label>
+              <input class="form-input" id="prod-sublabel" type="text" placeholder="e.g. Available in 3 colors" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Badge</label>
+              <select class="form-select" id="prod-badge">
+                <option value="">None</option>
+                <option value="New">New</option>
+                <option value="Sale">Sale</option>
+                <option value="Hot">Hot</option>
+                <option value="Limited">Limited</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Product Images</label>
+            <div class="img-upload-zone">
+              <input type="file" id="prod-img-input" accept="image/*" multiple onchange="handleProdImgUpload(this)" />
+              <div class="img-upload-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <div class="img-upload-text">Click or drag product images</div>
+              <div class="img-upload-sub">First image is the main product image. Stored as Base64.</div>
+            </div>
+            <div class="img-preview-grid" id="prod-img-preview"></div>
+          </div>
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="saveProduct()">Save Product</button>
+            <button class="btn btn-ghost" onclick="closeProductForm()">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Products Table -->
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Image</th><th>Name</th><th>Price</th><th>Category</th><th>Badge</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="products-table"><!-- JS --></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE: PAYMENT METHODS
+    ═══════════════════════════════════════════════════ -->
+    <div class="admin-page" id="page-payments">
+      <div class="admin-card">
+        <div class="admin-card-title">Payment Methods & Fee Engine</div>
+
+        <!-- Global Min Fee -->
+        <div style="background:rgba(232,168,56,.1);border:1.5px solid rgba(232,168,56,.3);border-radius:var(--radius-md);padding:18px;margin-bottom:24px">
+          <div style="font-weight:600;color:var(--ink);margin-bottom:4px">Global Minimum Fee Threshold</div>
+          <p style="font-size:.875rem;color:var(--slate);margin-bottom:14px">If a payment method's calculated fee (subtotal × %) is below this amount, the minimum fee is charged instead.</p>
+          <div style="display:flex;align-items:center;gap:12px">
+            <input class="form-input" id="min-fee-input" type="number" step="0.01" min="0" placeholder="2.00" style="max-width:160px" />
+            <button class="btn btn-amber" onclick="saveMinFee()">Update Minimum</button>
+          </div>
+        </div>
+
+        <!-- Add Method Form -->
+        <div style="background:var(--blush);border-radius:var(--radius-md);padding:20px;margin-bottom:24px">
+          <h4 style="font-family:var(--font-display);font-size:1rem;font-weight:600;margin-bottom:16px" id="pm-form-title">Add Payment Method</h4>
+          <input type="hidden" id="pm-edit-id" />
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Method Name *</label>
+              <input class="form-input" id="pm-name" type="text" placeholder="e.g. Credit Card" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Fee % *</label>
+              <input class="form-input" id="pm-fee" type="number" step="0.1" min="0" max="100" placeholder="2.5" />
+              <div class="form-hint">Enter percentage. 0 = no fee.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px">
+            <button class="btn btn-primary" onclick="savePaymentMethod()">Save Method</button>
+            <button class="btn btn-ghost" onclick="resetPmForm()">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Methods Table -->
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Method Name</th><th>Fee %</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="payment-methods-table"><!-- JS --></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE: COUPONS
+    ═══════════════════════════════════════════════════ -->
+    <div class="admin-page" id="page-coupons">
+      <div class="admin-card">
+        <div class="admin-card-title">Discount Coupons</div>
+
+        <!-- Add Form -->
+        <div style="background:var(--blush);border-radius:var(--radius-md);padding:20px;margin-bottom:24px">
+          <h4 style="font-family:var(--font-display);font-size:1rem;font-weight:600;margin-bottom:16px" id="coupon-form-title">Add Coupon</h4>
+          <input type="hidden" id="coupon-edit-id" />
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Coupon Code *</label>
+              <input class="form-input" id="coupon-code" type="text" placeholder="SAVE10" style="text-transform:uppercase" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Discount Type</label>
+              <select class="form-select" id="coupon-type">
+                <option value="percent">Percentage (%)</option>
+                <option value="fixed">Fixed Amount</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Discount Value *</label>
+            <input class="form-input" id="coupon-value" type="number" step="0.01" min="0" placeholder="10" style="max-width:200px" />
+            <div class="form-hint">For percentage: enter 10 for 10%. For fixed: enter the amount.</div>
+          </div>
+          <div style="display:flex;gap:12px">
+            <button class="btn btn-primary" onclick="saveCoupon()">Save Coupon</button>
+            <button class="btn btn-ghost" onclick="resetCouponForm()">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Coupons Table -->
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Code</th><th>Type</th><th>Value</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="coupons-table"><!-- JS --></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════
+         PAGE: STORE SETTINGS
+    ═══════════════════════════════════════════════════ -->
+    <div class="admin-page" id="page-settings">
+      <div class="admin-card">
+        <div class="admin-card-title">Store Settings</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="ss-store-name">Store Name</label>
+            <input class="form-input" id="ss-store-name" type="text" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ss-currency">Currency Symbol</label>
+            <input class="form-input" id="ss-currency" type="text" style="max-width:80px" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ss-tagline">Tagline</label>
+          <input class="form-input" id="ss-tagline" type="text" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ss-whatsapp">WhatsApp Number <span style="color:var(--muted);font-weight:400">(digits only)</span></label>
+          <input class="form-input" id="ss-whatsapp" type="text" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ss-announcement">Announcement Bar Text</label>
+          <input class="form-input" id="ss-announcement" type="text" placeholder="Leave blank to hide" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ss-footer-desc">Footer Description</label>
+          <textarea class="form-textarea" id="ss-footer-desc" style="min-height:70px"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ss-footer-contact">Footer Contact Info</label>
+          <textarea class="form-textarea" id="ss-footer-contact" style="min-height:70px" placeholder="email@example.com&#10;+1 234 567 890"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ss-footer-copy">Footer Copyright Text</label>
+          <input class="form-input" id="ss-footer-copy" type="text" />
+        </div>
+        <button class="btn btn-primary" onclick="saveAllSettings()">Save All Settings</button>
+      </div>
+
+      <div class="admin-card" style="border:1.5px solid rgba(239,68,68,.25)">
+        <div class="admin-card-title" style="color:var(--red)">Danger Zone</div>
+        <p style="font-size:.875rem;color:var(--slate);margin-bottom:16px">These actions are irreversible. Proceed with caution.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <button class="btn btn-danger btn-sm" onclick="clearAllData()">Reset All Store Data</button>
+          <button class="btn btn-ghost btn-sm" style="color:var(--red)" onclick="clearCart()">Clear Customer Cart</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /admin-content -->
+</div><!-- /admin-layout -->
+
+<script src="admin.js"></script>
+</body>
+</html>
